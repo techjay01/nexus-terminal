@@ -1,0 +1,77 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── Theme tokens ─────────────────────────────────────── */
+:root {
+  --bg1: #0f1117; --bg2: #161b27; --bg3: #1e2535;
+  --border: rgba(255,255,255,0.07); --border-hi: rgba(255,255,255,0.15);
+  --text: #e2e8f0; --text-muted: #64748b; --text-dim: #334155;
+  --accent: #38bdf8; --success: #22c55e; --danger: #ef4444; --warn: #f59e0b;
+  --card-hover: rgba(255,255,255,0.03);
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+}
+
+[data-theme="light"] {
+  --bg1: #f0f4f8; --bg2: #ffffff; --bg3: #e8eef4;
+  --border: rgba(0,0,0,0.08); --border-hi: rgba(0,0,0,0.18);
+  --text: #1a202c; --text-muted: #4a5568; --text-dim: #a0aec0;
+  --accent: #0284c7; --success: #16a34a; --danger: #dc2626; --warn: #d97706;
+  --card-hover: rgba(0,0,0,0.02);
+  --shadow: 0 4px 24px rgba(0,0,0,0.08);
+}
+
+html, body, #app {
+  height: 100%; background: var(--bg1); color: var(--text);
+  font-family: 'JetBrains Mono', monospace; line-height: 1.5; overflow-x: hidden;
+}
+
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(128,128,128,0.2); border-radius: 2px; }
+
+/* ── Animations ───────────────────────────────────────── */
+@keyframes fadeSlideIn { from { opacity:0; transform:translateY(-5px); } to { opacity:1; transform:none; } }
+@keyframes slideInRight { from { opacity:0; transform:translateX(20px); } to { opacity:1; transform:none; } }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+@keyframes shimmer { 0%{background-position:-200% 0} 100%{background-position:200% 0} }
+@keyframes counterUp { from{transform:translateY(8px);opacity:0} to{transform:none;opacity:1} }
+
+/* ── Shared components ────────────────────────────────── */
+.panel {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px 16px; box-shadow: var(--shadow);
+  transition: border-color 0.2s;
+}
+.panel:hover { border-color: var(--border-hi); }
+
+.panel-title {
+  font-size: 9px; font-weight: 700; color: var(--text-dim);
+  letter-spacing: 0.14em; text-transform: uppercase;
+  margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+}
+
+.btn {
+  background: rgba(128,128,128,0.08); border: 1px solid var(--border);
+  color: var(--text-muted); border-radius: 5px; padding: 4px 10px;
+  cursor: pointer; font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; font-weight: 600; letter-spacing: 0.04em;
+  transition: all 0.12s; white-space: nowrap;
+}
+.btn:hover  { background: rgba(128,128,128,0.15); color: var(--text); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn.active { background: rgba(56,189,248,0.15); border-color: rgba(56,189,248,0.4); color: var(--accent); }
+.btn.danger { background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.4); color: var(--danger); }
+
+/* ── Skeleton loader ──────────────────────────────────── */
+.skeleton {
+  background: linear-gradient(90deg, var(--bg3) 25%, var(--bg2) 50%, var(--bg3) 75%);
+  background-size: 200% 100%; animation: shimmer 1.5s infinite;
+  border-radius: 4px;
+}
+
+/* ── Responsive typography ────────────────────────────── */
+.price-lg { font-size: clamp(16px, 2.5vw, 28px); font-weight: 700; letter-spacing: -0.5px; }
+.price-md { font-size: clamp(13px, 1.8vw, 18px); font-weight: 700; }
+.label-sm { font-size: clamp(8px, 1vw, 10px); }
+.text-sm  { font-size: clamp(9px, 1.1vw, 11px); }
