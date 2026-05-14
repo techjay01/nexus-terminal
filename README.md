@@ -2,10 +2,8 @@
 
 A production-grade real-time crypto analytics dashboard built with **Vue 3**, **TypeScript**, **Pinia**, and **ECharts**.
 
----
-
 ## Live Demo
-<!-- [https://YOUR_USERNAME.github.io/nexus-terminal/](https://YOUR_USERNAME.github.io/nexus-terminal/) -->
+[https://nexus-terminal-pi.vercel.app/](https://nexus-terminal-pi.vercel.app/)
 
 ---
 
@@ -68,9 +66,9 @@ src/
 
 | Tool | Why not chosen |
 |---|---|
-| Zustand | React-only — not compatible with Vue 3 |
+| Zustand | React-only, not compatible with Vue 3 |
 | Redux Toolkit | Vue community has moved away from Redux patterns; Vuex/Pinia are idiomatic |
-| TanStack Query | Optimized for server/async data fetching — our data is locally generated via streaming, not HTTP requests |
+| TanStack Query | Optimized for server/async data fetching, our data is locally generated via streaming, not HTTP requests |
 | RxJS | Powerful but heavyweight for this use case; Vue's reactivity system handles reactive streams natively |
 
 **Pinia was chosen because:**
@@ -78,10 +76,10 @@ src/
 - Composition API store matches our `<script setup>` component style
 - Lightweight (~1kb) with no boilerplate
 - DevTools integration out of the box
-- Computed getters are automatically memoized — critical for our 500ms streaming updates
+- Computed getters are automatically memoized, critical for our 500ms streaming updates
 
 **Store design decisions:**
-- All streaming state (`history`, `events`, `candles`) lives in the store — zero component-owned data
+- All streaming state (`history`, `events`, `candles`) lives in the store, zero component-owned data
 - All derived data (`chartData`, `volumeData`, `radarData`, `filteredEvents`) are `computed()` — memoized, never recomputed unless dependencies change
 - Components are purely presentational: read store state, dispatch store actions, render
 
@@ -92,16 +90,16 @@ src/
 | Technique | Where | Why |
 |---|---|---|
 | `animation: false` on all ECharts | `PriceChart`, `VolumeChart`, `ChangeChart` | Eliminates interpolation flicker on every 500ms update |
-| `computed()` for all derived data | Pinia store | Vue memoizes these — only recomputes when `history` or `activeDatasets` change |
-| `history.shift()` bounded array | Store `pushTick()` | Constant memory — never exceeds `MAX_HISTORY = 360` ticks |
+| `computed()` for all derived data | Pinia store | Vue memoizes these, only recomputes when `history` or `activeDatasets` change |
+| `history.shift()` bounded array | Store `pushTick()` | Constant memory, never exceeds `MAX_HISTORY = 360` ticks |
 | `throttle()` on state writes | `pushTick` in store | Prevents burst updates from flooding the reactivity system |
 | ECharts `autoresize` | All charts | Handles responsive resize without `ResizeObserver` boilerplate |
 | Virtual scroll + pagination | `ActivityFeed` | Only renders 40 DOM nodes at a time regardless of event count |
-| `TransitionGroup` on feed | `ActivityFeed` | CSS-only entry animation — no JS animation overhead |
-| Price/vol state outside Vue | `useStream.ts` module scope | Generator state is plain JS — mutating it doesn't trigger reactivity |
+| `TransitionGroup` on feed | `ActivityFeed` | CSS-only entry animation, no JS animation overhead |
+| Price/vol state outside Vue | `useStream.ts` module scope | Generator state is plain JS, mutating it doesn't trigger reactivity |
 | `isAnimationActive={false}` | All charts | Already covered by ECharts `animation: false` |
 | `watch()` for theme | Store | Single `data-theme` attribute write, CSS vars do the rest |
-| `ResizeObserver` on layout container | App.vue | Forces ECharts to re-measure when CSS grid reflows at breakpoints — no manual refresh needed |
+| `ResizeObserver` on layout container | App.vue | Forces ECharts to re-measure when CSS grid reflows at breakpoints, no manual refresh needed |
 
 **UI/UX Section**
 
@@ -115,7 +113,7 @@ src/
 
 **Method:** Mocked streaming generator (accepted approach per spec)
 
-**Why not WebSocket/SSE:** No backend required — the generator produces statistically realistic market data without infrastructure.
+**Why not WebSocket/SSE:** No backend required, the generator produces statistically realistic market data without infrastructure.
 
 **Price model (random walk with mean reversion):**
 ```
@@ -148,7 +146,8 @@ floor  = 1,000,000                          [minimum realistic volume]
 backoff = min(1000ms × 2^retryCount, 30000ms)
 retries = 0 → 1s, 1 → 2s, 2 → 4s, 3 → 8s, 4 → 16s, 5 → max
 ```
-**Time range** Time ranges (1M/5M/1H) filter history by real elapsed milliseconds (Date.now() - tick.ts), not tick count — ensuring accuracy regardless of tick rate variations.
+**Time range:** 
+Time ranges (1M/5M/1H) filter history by real elapsed milliseconds (Date.now() - tick.ts), not tick count, ensuring accuracy regardless of tick rate variations.
 
 ---
 
@@ -156,12 +155,12 @@ retries = 0 → 1s, 1 → 2s, 2 → 4s, 3 → 8s, 4 → 16s, 5 → max
 
 | Measure | Implementation |
 |---|---|
-| Data sanitization | `sanitizeString()` strips `<>&"'` — prevents XSS from any external data |
+| Data sanitization | `sanitizeString()` strips `<>&"'` prevents XSS from any external data |
 | Numeric validation | `sanitizeNumber()` rejects `NaN`, `Infinity`, non-numeric values |
 | Payload schema validation | `validateTick()` type-guards incoming data before writing to store |
 | Memory leak prevention | `history` capped at 360, `events` capped at 500, all intervals cleared in `cleanup()` |
-| No unsafe DOM injection | Zero `v-html`, zero `innerHTML` — all content via Vue template binding |
-| Rate limiting | `throttle()` on `pushTick` — max one state write per 100ms regardless of tick rate |
+| No unsafe DOM injection | Zero `v-html`, zero `innerHTML` all content via Vue template binding |
+| Rate limiting | `throttle()` on `pushTick` max one state write per 100ms regardless of tick rate |
 | Listener cleanup | `onUnmounted` calls `store.cleanup()` + removes `keydown` listener |
 | Null safety | All formatters handle `null`/`undefined`/`NaN` with safe fallbacks |
 
@@ -177,8 +176,8 @@ retries = 0 → 1s, 1 → 2s, 2 → 4s, 3 → 8s, 4 → 16s, 5 → max
 | `setInterval` over `requestAnimationFrame` | Not frame-rate synced | 500ms data frequency doesn't need frame precision |
 | Virtual scroll over full virtualization library | Less robust edge cases | Avoids `vue-virtual-scroller` dependency; 40-item pages are sufficient |
 | CSS custom properties for theming | IE11 incompatible | All modern browsers support it; IE11 is end-of-life |
-| `clamp()` for typography | IE11 incompatible | Same as above — modern-only target |
-| Candles pre-generated on init | Not truly streaming candles | Real candle streaming requires 1-min interval — simulated here with 60s flush |
+| `clamp()` for typography | IE11 incompatible | Same as above modern-only target |
+| Candles pre-generated on init | Not truly streaming candles | Real candle streaming requires 1-min interval simulated here with 60s flush |
 
 ---
 

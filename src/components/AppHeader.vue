@@ -72,7 +72,7 @@ const statusColor = {
         <span class="brand-icon">◈</span>
         <div>
           <div class="brand-name">NEXUS TERMINAL</div>
-          <div class="brand-sub">REAL-TIME ANALYTICS v3.0</div>
+          <div class="brand-sub">REAL-TIME ANALYTICS v1.0</div>
         </div>
       </div>
       <div class="divider" />
