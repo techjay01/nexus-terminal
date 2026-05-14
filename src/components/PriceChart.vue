@@ -7,6 +7,7 @@ import { LineChart, CandlestickChart, RadarChart } from 'echarts/charts'
 import { GridComponent, TooltipComponent, LegendComponent, DataZoomComponent } from 'echarts/components'
 import { useMarketStore } from '@/stores/market'
 import { SYMBOLS, SYMBOL_COLORS } from '@/composables/useStream'
+import { getTooltipStyle, getAxisLabelColor, getSplitLineColor, getAxisLineColor } from '@/utils/chartTheme'
 import type { AssetSymbol } from '@/types/market'
 
 use([CanvasRenderer, LineChart, CandlestickChart, RadarChart,
@@ -14,38 +15,44 @@ use([CanvasRenderer, LineChart, CandlestickChart, RadarChart,
 
 const store = useMarketStore()
 
-const tooltipStyle = {
-  backgroundColor: 'var(--bg3,#1e2535)',
-  borderColor: 'rgba(56,189,248,0.25)', borderWidth: 1,
-  textStyle: { color: '#e2e8f0', fontSize: 11, fontFamily: 'JetBrains Mono' },
-}
+// Reactive tooltip — recomputes when theme changes
+const tooltipStyle = computed(() => getTooltipStyle(store.theme))
 
 const lineOption = computed(() => {
   const data = store.chartData
   const activeSeries = SYMBOLS.filter(s => store.activeDatasets.has(s))
   const isArea = store.chartType === 'area'
+  const textColor = tooltipStyle.value.textStyle.color
+  const axisColor = getAxisLabelColor(store.theme)
+  const splitColor = getSplitLineColor(store.theme)
+  const axisLineColor = getAxisLineColor(store.theme)
+
   return {
     backgroundColor: 'transparent', animation: false,
     grid: { top: 8, right: 12, bottom: 24, left: 58 },
-    tooltip: { trigger: 'axis', ...tooltipStyle,
+    tooltip: {
+      trigger: 'axis',
+      ...tooltipStyle.value,
       formatter: (params: any[]) => {
-        let s = `<div style="color:#64748b;margin-bottom:4px">${params[0]?.axisValue}</div>`
+        let s = `<div style="color:${axisColor};margin-bottom:4px">${params[0]?.axisValue}</div>`
         params.forEach(p => {
-          s += `<div style="color:${p.color}">${p.seriesName}: <b style="color:#e2e8f0">$${Number(p.value).toFixed(2)}</b></div>`
+          s += `<div style="color:${p.color}">${p.seriesName}: <b style="color:${textColor}">$${Number(p.value).toFixed(2)}</b></div>`
         })
         return s
-      }
+      },
     },
     xAxis: {
       type: 'category', data: data.map(d => d.time),
-      axisLine: { lineStyle: { color: 'var(--border)' } }, axisTick: { show: false },
-      axisLabel: { color: 'var(--text-muted,#64748b)', fontSize: 9, fontFamily: 'JetBrains Mono', interval: 'auto' },
+      axisLine: { lineStyle: { color: axisLineColor } }, axisTick: { show: false },
+      axisLabel: { color: axisColor, fontSize: 9, fontFamily: 'JetBrains Mono', interval: 'auto' },
     },
     yAxis: {
       type: 'value',
-      splitLine: { lineStyle: { color: 'var(--border)', type: 'dashed' } },
-      axisLabel: { color: 'var(--text-muted,#64748b)', fontSize: 9, fontFamily: 'JetBrains Mono',
-        formatter: (v: number) => v >= 1000 ? `$${(v/1000).toFixed(0)}k` : `$${v}` },
+      splitLine: { lineStyle: { color: splitColor, type: 'dashed' } },
+      axisLabel: {
+        color: axisColor, fontSize: 9, fontFamily: 'JetBrains Mono',
+        formatter: (v: number) => v >= 1000 ? `$${(v / 1000).toFixed(0)}k` : `$${v}`,
+      },
     },
     series: activeSeries.map(s => ({
       name: s, type: 'line',
@@ -54,11 +61,13 @@ const lineOption = computed(() => {
       lineStyle: { color: SYMBOL_COLORS[s as AssetSymbol], width: 1.5 },
       emphasis: { focus: 'series', lineStyle: { width: 2.5 } },
       areaStyle: isArea ? {
-        color: { type: 'linear', x:0,y:0,x2:0,y2:1,
+        color: {
+          type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
           colorStops: [
             { offset: 0, color: SYMBOL_COLORS[s as AssetSymbol] + '40' },
             { offset: 1, color: SYMBOL_COLORS[s as AssetSymbol] + '00' },
-          ]}
+          ],
+        },
       } : undefined,
     })),
   }
@@ -67,29 +76,38 @@ const lineOption = computed(() => {
 const candleOption = computed(() => {
   const sym = store.selectedSymbol
   const data = store.candles[sym] ?? []
+  const axisColor = getAxisLabelColor(store.theme)
+  const splitColor = getSplitLineColor(store.theme)
+  const axisLineColor = getAxisLineColor(store.theme)
+  const textColor = tooltipStyle.value.textStyle.color
+
   return {
     backgroundColor: 'transparent', animation: false,
     grid: { top: 8, right: 12, bottom: 24, left: 58 },
-    tooltip: { trigger: 'axis', ...tooltipStyle,
+    tooltip: {
+      trigger: 'axis',
+      ...tooltipStyle.value,
       formatter: (params: any[]) => {
         const p = params[0]?.data ?? []
-        return `<div style="color:#64748b;margin-bottom:4px">${params[0]?.name}</div>
-          <div>O: <b>$${Number(p[1]).toFixed(2)}</b></div>
+        return `<div style="color:${axisColor};margin-bottom:4px">${params[0]?.name}</div>
+          <div style="color:${textColor}">O: <b>$${Number(p[1]).toFixed(2)}</b></div>
           <div>H: <b style="color:#22c55e">$${Number(p[4]).toFixed(2)}</b></div>
           <div>L: <b style="color:#ef4444">$${Number(p[3]).toFixed(2)}</b></div>
-          <div>C: <b>$${Number(p[2]).toFixed(2)}</b></div>`
-      }
+          <div style="color:${textColor}">C: <b>$${Number(p[2]).toFixed(2)}</b></div>`
+      },
     },
     xAxis: {
-      type: 'category', data: data.map(c => new Date(c.ts).toLocaleTimeString('en-US',{hour12:false})),
-      axisLine: { lineStyle: { color: 'var(--border)' } }, axisTick: { show: false },
-      axisLabel: { color: 'var(--text-muted,#64748b)', fontSize: 9, fontFamily: 'JetBrains Mono', interval: 'auto' },
+      type: 'category', data: data.map(c => new Date(c.ts).toLocaleTimeString('en-US', { hour12: false })),
+      axisLine: { lineStyle: { color: axisLineColor } }, axisTick: { show: false },
+      axisLabel: { color: axisColor, fontSize: 9, fontFamily: 'JetBrains Mono', interval: 'auto' },
     },
     yAxis: {
       type: 'value',
-      splitLine: { lineStyle: { color: 'var(--border)', type: 'dashed' } },
-      axisLabel: { color: 'var(--text-muted,#64748b)', fontSize: 9, fontFamily: 'JetBrains Mono',
-        formatter: (v: number) => `$${Number(v).toFixed(0)}` },
+      splitLine: { lineStyle: { color: splitColor, type: 'dashed' } },
+      axisLabel: {
+        color: axisColor, fontSize: 9, fontFamily: 'JetBrains Mono',
+        formatter: (v: number) => `$${Number(v).toFixed(0)}`,
+      },
     },
     series: [{
       type: 'candlestick',
@@ -104,17 +122,22 @@ const candleOption = computed(() => {
 
 const radarOption = computed(() => {
   const rd = store.radarData
+  const axisColor = getAxisLabelColor(store.theme)
+  const splitColor = getSplitLineColor(store.theme)
+
   return {
     backgroundColor: 'transparent', animation: false,
-    tooltip: { ...tooltipStyle },
+    tooltip: { ...tooltipStyle.value },
     radar: {
       indicator: [
-        { name: 'Volume', max: 100 }, { name: 'Volatility', max: 100 }, { name: 'Momentum', max: 100 },
+        { name: 'Volume', max: 100 },
+        { name: 'Volatility', max: 100 },
+        { name: 'Momentum', max: 100 },
       ],
-      splitLine: { lineStyle: { color: 'var(--border)' } },
-      axisLine:  { lineStyle: { color: 'var(--border)' } },
-      splitArea: { areaStyle: { color: ['rgba(255,255,255,0.02)', 'transparent'] } },
-      name: { textStyle: { color: 'var(--text-muted,#64748b)', fontSize: 10 } },
+      splitLine: { lineStyle: { color: splitColor } },
+      axisLine:  { lineStyle: { color: splitColor } },
+      splitArea: { areaStyle: { color: ['rgba(128,128,128,0.04)', 'transparent'] } },
+      name: { textStyle: { color: axisColor, fontSize: 10 } },
     },
     series: [{
       type: 'radar', animation: false,

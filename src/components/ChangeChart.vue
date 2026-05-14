@@ -6,48 +6,57 @@ import { CanvasRenderer } from 'echarts/renderers'
 import { BarChart } from 'echarts/charts'
 import { GridComponent, TooltipComponent, MarkLineComponent } from 'echarts/components'
 import { useMarketStore } from '@/stores/market'
+import { getTooltipStyle, getAxisLabelColor, getSplitLineColor, getAxisLineColor } from '@/utils/chartTheme'
 
 use([CanvasRenderer, BarChart, GridComponent, TooltipComponent, MarkLineComponent])
 
 const store = useMarketStore()
 
-const option = computed(() => ({
-  backgroundColor: 'transparent', animation: false,
-  grid: { top: 8, right: 8, bottom: 24, left: 58 },
-  tooltip: {
-    backgroundColor: 'var(--bg3)', borderColor: 'rgba(56,189,248,0.25)', borderWidth: 1,
-    textStyle: { color: '#e2e8f0', fontSize: 11, fontFamily: 'JetBrains Mono' },
-    formatter: (p: any) => `${p.name}<br/>Change: <b>${p.value > 0 ? '+' : ''}${Number(p.value).toFixed(4)}%</b>`,
-  },
-  xAxis: {
-    type: 'category', data: store.changeData.map(d => d.symbol),
-    axisLine: { lineStyle: { color: 'var(--border)' } }, axisTick: { show: false },
-    axisLabel: { color: 'var(--text-muted,#64748b)', fontSize: 9, fontFamily: 'JetBrains Mono' },
-  },
-  yAxis: {
-    type: 'value',
-    splitLine: { lineStyle: { color: 'var(--border)', type: 'dashed' } },
-    axisLabel: { color: 'var(--text-muted,#64748b)', fontSize: 9, fontFamily: 'JetBrains Mono',
-      formatter: (v: number) => `${Number(v).toFixed(3)}%` },
-  },
-  series: [{
-    type: 'bar', barMaxWidth: 40,
-    data: store.changeData.map(d => ({
-      value: d.change,
-      itemStyle: {
-        color: d.change >= 0 ? 'rgba(34,197,94,0.25)' : 'rgba(239,68,68,0.25)',
-        borderColor: d.change >= 0 ? '#22c55e' : '#ef4444',
-        borderWidth: 1, borderRadius: d.change >= 0 ? [3,3,0,0] : [0,0,3,3],
-      },
-    })),
-    markLine: {
-      silent: true, symbol: 'none',
-      data: [{ yAxis: 0 }],
-      lineStyle: { color: 'rgba(255,255,255,0.12)', type: 'solid' },
-      label: { show: false },
+const option = computed(() => {
+  const tip = getTooltipStyle(store.theme)
+  const axisColor = getAxisLabelColor(store.theme)
+  const splitColor = getSplitLineColor(store.theme)
+  const axisLineColor = getAxisLineColor(store.theme)
+
+  return {
+    backgroundColor: 'transparent', animation: false,
+    grid: { top: 8, right: 8, bottom: 24, left: 58 },
+    tooltip: {
+      ...tip,
+      formatter: (p: any) => `<span style="color:${axisColor}">${p.name}</span><br/>Change: <b style="color:${tip.textStyle.color}">${p.value > 0 ? '+' : ''}${Number(p.value).toFixed(4)}%</b>`,
     },
-  }],
-}))
+    xAxis: {
+      type: 'category', data: store.changeData.map(d => d.symbol),
+      axisLine: { lineStyle: { color: axisLineColor } }, axisTick: { show: false },
+      axisLabel: { color: axisColor, fontSize: 9, fontFamily: 'JetBrains Mono' },
+    },
+    yAxis: {
+      type: 'value',
+      splitLine: { lineStyle: { color: splitColor, type: 'dashed' } },
+      axisLabel: {
+        color: axisColor, fontSize: 9, fontFamily: 'JetBrains Mono',
+        formatter: (v: number) => `${Number(v).toFixed(3)}%`,
+      },
+    },
+    series: [{
+      type: 'bar', barMaxWidth: 40,
+      data: store.changeData.map(d => ({
+        value: d.change,
+        itemStyle: {
+          color: d.change >= 0 ? 'rgba(34,197,94,0.25)' : 'rgba(239,68,68,0.25)',
+          borderColor: d.change >= 0 ? '#22c55e' : '#ef4444',
+          borderWidth: 1, borderRadius: d.change >= 0 ? [3, 3, 0, 0] : [0, 0, 3, 3],
+        },
+      })),
+      markLine: {
+        silent: true, symbol: 'none',
+        data: [{ yAxis: 0 }],
+        lineStyle: { color: splitColor, type: 'solid' },
+        label: { show: false },
+      },
+    }],
+  }
+})
 </script>
 
 <template>

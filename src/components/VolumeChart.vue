@@ -7,42 +7,49 @@ import { BarChart } from 'echarts/charts'
 import { GridComponent, TooltipComponent } from 'echarts/components'
 import { useMarketStore } from '@/stores/market'
 import { SYMBOL_COLORS } from '@/composables/useStream'
+import { getTooltipStyle, getAxisLabelColor, getSplitLineColor, getAxisLineColor } from '@/utils/chartTheme'
 import type { AssetSymbol } from '@/types/market'
 
 use([CanvasRenderer, BarChart, GridComponent, TooltipComponent])
 
 const store = useMarketStore()
 
-const option = computed(() => ({
-  backgroundColor: 'transparent', animation: false,
-  grid: { top: 8, right: 8, bottom: 24, left: 48 },
-  tooltip: {
-    backgroundColor: 'var(--bg3)', borderColor: 'rgba(56,189,248,0.25)', borderWidth: 1,
-    textStyle: { color: '#e2e8f0', fontSize: 11, fontFamily: 'JetBrains Mono' },
-    formatter: (p: any) => `${p.name}<br/>Vol: <b>$${p.value}M</b>`,
-  },
-  xAxis: {
-    type: 'category', data: store.volumeData.map(d => d.symbol),
-    axisLine: { lineStyle: { color: 'var(--border)' } }, axisTick: { show: false },
-    axisLabel: { color: 'var(--text-muted,#64748b)', fontSize: 9, fontFamily: 'JetBrains Mono' },
-  },
-  yAxis: {
-    type: 'value',
-    splitLine: { lineStyle: { color: 'var(--border)', type: 'dashed' } },
-    axisLabel: { color: 'var(--text-muted,#64748b)', fontSize: 9, fontFamily: 'JetBrains Mono', formatter: (v: number) => `${v}M` },
-  },
-  series: [{
-    type: 'bar', barMaxWidth: 40,
-    data: store.volumeData.map(d => ({
-      value: d.vol,
-      itemStyle: {
-        color: SYMBOL_COLORS[d.symbol as AssetSymbol] + '35',
-        borderColor: SYMBOL_COLORS[d.symbol as AssetSymbol],
-        borderWidth: 1, borderRadius: [3,3,0,0],
-      },
-    })),
-  }],
-}))
+const option = computed(() => {
+  const tip = getTooltipStyle(store.theme)
+  const axisColor = getAxisLabelColor(store.theme)
+  const splitColor = getSplitLineColor(store.theme)
+  const axisLineColor = getAxisLineColor(store.theme)
+
+  return {
+    backgroundColor: 'transparent', animation: false,
+    grid: { top: 8, right: 8, bottom: 24, left: 48 },
+    tooltip: {
+      ...tip,
+      formatter: (p: any) => `<span style="color:${axisColor}">${p.name}</span><br/>Vol: <b style="color:${tip.textStyle.color}">$${p.value}M</b>`,
+    },
+    xAxis: {
+      type: 'category', data: store.volumeData.map(d => d.symbol),
+      axisLine: { lineStyle: { color: axisLineColor } }, axisTick: { show: false },
+      axisLabel: { color: axisColor, fontSize: 9, fontFamily: 'JetBrains Mono' },
+    },
+    yAxis: {
+      type: 'value',
+      splitLine: { lineStyle: { color: splitColor, type: 'dashed' } },
+      axisLabel: { color: axisColor, fontSize: 9, fontFamily: 'JetBrains Mono', formatter: (v: number) => `${v}M` },
+    },
+    series: [{
+      type: 'bar', barMaxWidth: 40,
+      data: store.volumeData.map(d => ({
+        value: d.vol,
+        itemStyle: {
+          color: SYMBOL_COLORS[d.symbol as AssetSymbol] + '35',
+          borderColor: SYMBOL_COLORS[d.symbol as AssetSymbol],
+          borderWidth: 1, borderRadius: [3, 3, 0, 0],
+        },
+      })),
+    }],
+  }
+})
 </script>
 
 <template>
