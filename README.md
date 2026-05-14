@@ -4,6 +4,11 @@ A production-grade real-time crypto analytics dashboard built with **Vue 3**, **
 
 ---
 
+## Live Demo
+<!-- [https://YOUR_USERNAME.github.io/nexus-terminal/](https://YOUR_USERNAME.github.io/nexus-terminal/) -->
+
+---
+
 ## Setup Instructions
 
 ```bash
@@ -38,19 +43,16 @@ src/
 │   └── market.ts           # Pinia store — single source of truth for all state,
 │                           # computed derivations, streaming lifecycle, reconnect logic
 ├── utils/
-│   └── format.ts           # Pure formatting + sanitization: fmtPrice, fmtPct,
-│                           # fmtVolume, fmtMs, sanitizeString, sanitizeNumber
+│   ├── format.ts           # Pure formatting + sanitization: fmtPrice, fmtPct, fmtVolume, fmtMs, sanitizeString, sanitizeNumber
+│   └── chartTheme.ts      # Theme-aware ECharts color helpers (tooltip, axis, grid)
 ├── components/
-│   ├── AppHeader.vue       # Controls: time range, chart type, pause/resume,
-│   │                       # theme toggle, connection drop simulation
+│   ├── AppHeader.vue       # Controls: time range, chart type, pause/resume, theme toggle, connection drop simulation
 │   ├── MetricCard.vue      # Per-asset card with sparkline SVG + animated flash
-│   ├── PriceChart.vue      # ECharts: area/line/candlestick/radar — switchable,
-│   │                       # click-to-inspect data points
+│   ├── PriceChart.vue      # ECharts: area/line/candlestick/radar — switchable, click-to-inspect data points
 │   ├── VolumeChart.vue     # ECharts bar: live volume per asset
 │   ├── ChangeChart.vue     # ECharts bar: per-tick % change with zero baseline
 │   ├── DetailPanel.vue     # Selected asset deep stats with skeleton loader
-│   ├── ActivityFeed.vue    # Live event stream: search, severity filter,
-│   │                       # virtual scroll, infinite scroll, scroll-lock
+│   ├── ActivityFeed.vue    # Live event stream: search, severity filter, virtual scroll, infinite scroll, scroll-lock
 │   ├── ToastNotifications  # Teleported CRITICAL event toasts
 │   └── ConnectionBanner    # Error/reconnecting state banner
 └── assets/
@@ -99,6 +101,13 @@ src/
 | Price/vol state outside Vue | `useStream.ts` module scope | Generator state is plain JS — mutating it doesn't trigger reactivity |
 | `isAnimationActive={false}` | All charts | Already covered by ECharts `animation: false` |
 | `watch()` for theme | Store | Single `data-theme` attribute write, CSS vars do the rest |
+| `ResizeObserver` on layout container | App.vue | Forces ECharts to re-measure when CSS grid reflows at breakpoints — no manual refresh needed |
+
+**UI/UX Section**
+
+- Mobile header collapses all controls into a dropdown for usability on small screens
+- Toast notifications positioned at bottom on mobile for thumb-friendly visibility
+- Custom favicon added for production-grade browser tab appearance
 
 ---
 
@@ -139,6 +148,7 @@ floor  = 1,000,000                          [minimum realistic volume]
 backoff = min(1000ms × 2^retryCount, 30000ms)
 retries = 0 → 1s, 1 → 2s, 2 → 4s, 3 → 8s, 4 → 16s, 5 → max
 ```
+**Time range** Time ranges (1M/5M/1H) filter history by real elapsed milliseconds (Date.now() - tick.ts), not tick count — ensuring accuracy regardless of tick rate variations.
 
 ---
 

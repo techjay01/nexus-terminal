@@ -6,7 +6,6 @@ import type { SeverityFilter } from '@/types/market'
 
 const store = useMarketStore()
 const feedEl = ref<HTMLElement | null>(null)
-const isScrollLocked = ref(false)
 const userScrolled = ref(false)
 
 const filters: SeverityFilter[] = ['ALL', 'INFO', 'WARN', 'ALERT', 'CRITICAL']
@@ -129,7 +128,7 @@ const emptyMessage = computed(() => {
   background: var(--bg3); border: 1px solid var(--border); color: var(--text);
   border-radius: 5px; padding: 3px 10px; font-family: 'JetBrains Mono', monospace;
   font-size: 10px; flex: 1; min-width: 120px; max-width: 220px;
-  transition: border-color 0.15s;
+  transition: border-color 0.15s; margin-left: auto; 
 }
 .search-input:focus { outline: none; border-color: var(--accent); }
 .search-input::placeholder { color: var(--text-dim); }
@@ -164,4 +163,16 @@ const emptyMessage = computed(() => {
 @keyframes feedIn { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:none; } }
 .fade-enter-active, .fade-leave-active { transition: opacity 0.2s; }
 .fade-enter-from, .fade-leave-to { opacity: 0; }
+@media (max-width: 430px) {
+  .controls-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .search-input {
+    order: -1;          /* puts it above filters */
+    margin-left: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+}
 </style>

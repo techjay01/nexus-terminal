@@ -54,12 +54,17 @@ export const useMarketStore = defineStore('market', () => {
   const prevTick   = computed(() => history.value[history.value.length - 2] ?? null)
 
   const visibleHistory = computed(() => {
-    const h = history.value
-    if (timeRange.value === 'live') return h.slice(-60)
-    if (timeRange.value === '1m')   return h.slice(-120)
-    if (timeRange.value === '5m')   return h.slice(-180)
-    return h // 1h — all 360
-  })
+  const h = history.value
+  if (timeRange.value === 'live') return h.slice(-60)
+  const now = Date.now()
+  const cutoff: Record<string, number> = {
+    '1m': 60_000,
+    '5m': 300_000,
+    '1h': 3_600_000,
+  }
+  const ms = cutoff[timeRange.value]
+  return ms ? h.filter(t => now - t.ts <= ms) : h
+})
 
   const filteredEvents = computed(() => {
     let evts = events.value
@@ -113,7 +118,7 @@ export const useMarketStore = defineStore('market', () => {
   )
 
   // ── Throttled state updater ───────────────────────────
-  const pushTick = throttle((data: Tick) => {
+  const pushTick = throttle((data: unknown) => {
     const validated = validateTick(data)
     if (!validated) return
     history.value.push(validated)

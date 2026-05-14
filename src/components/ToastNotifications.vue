@@ -23,7 +23,7 @@ const SEV_COL: Record<string, string> = {
 
 <style scoped>
 .toast-container {
-  position: fixed; top: 64px; right: 16px; z-index: 9999;
+  position: fixed; bottom: 20px; right: 16px; z-index: 9999;
   display: flex; flex-direction: column; gap: 8px; pointer-events: none;
 }
 .toast {
